@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>チキン南蛮はこわい｜性格診断</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #fffaf5;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(135deg, #ffb6c1, #ffe4b5);
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .progress-wrapper {
+      margin: 16px 0 24px;
+    }
+    .progress-label {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .progress-bar-bg {
+      background: #ffe6d5;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff7f7f, #ffb347);
+      transition: width 0.2s ease-out;
+    }
+    .question-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px 16px 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .question-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      font-size: 0.92rem;
+    }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .option-label input[type="radio"] {
+      accent-color: #ff7f7f;
+    }
+    .actions {
+      position: sticky;
+      bottom: 0;
+      background: linear-gradient(to top, #fffaf5, rgba(255,250,245,0.9));
+      padding: 12px 0 10px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    button#submitBtn {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #ff7f7f;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+      transition: transform 0.1s ease-out, box-shadow 0.1s ease-out, opacity 0.2s ease-out;
+    }
+    button#submitBtn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    button#submitBtn:not(:disabled):active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .result-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .result-modal {
+      max-width: 520px;
+      width: 100%;
+      background: #fffdf8;
+      border-radius: 16px;
+      padding: 20px 20px 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .result-title {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+    .result-type-name {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #ff7f7f;
+    }
+    .result-sub {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 12px;
+    }
+    .score-list {
+      margin: 12px 0 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+    }
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .score-name {
+      width: 55%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .score-bar-bg {
+      flex: 1;
+      background: #ffe6d5;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 6px;
+    }
+    .score-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff7f7f, #ffb347);
+    }
+    .score-value {
+      width: 32px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .modal-actions {
+      text-align: right;
+      margin-top: 10px;
+    }
+    .close-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: #eee;
+    }
+    @media (max-width: 640px) {
+      header h1 {
+        font-size: 1.4rem;
+      }
+      .question-title {
+        font-size: 0.95rem;
+      }
+      .options {
+        flex-direction: column;
+      }
+      .score-name {
+        width: 48%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>チキン南蛮はこわい</h1>
+    <p>60問（くらい）の質問に答えて、あなたの「チキン南蛮タイプ」を診断します。</p>
+  </header>
+
+  <main>
+    <section class="progress-wrapper">
+      <div class="progress-label">
+        回答状況：<span id="answeredCount">0</span>/<span id="totalCount">0</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </section>
+
+    <form id="quizForm">
+      <div id="questionsContainer"></div>
+      <div class="actions">
+        <button type="submit" id="submitBtn" disabled>診断する</button>
+      </div>
+    </form>
+  </main>
+
+  <div class="result-modal-backdrop" id="resultBackdrop">
+    <div class="result-modal">
+      <div class="result-title">診断結果</div>
+      <h2 class="result-type-name" id="resultTypeName"></h2>
+      <p class="result-sub" id="resultDescription"></p>
+      <div class="score-list" id="scoreList"></div>
+      <div class="modal-actions">
+        <button class="close-btn" id="closeResultBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === Excel から読み込んだ質問 & 5択 ===
+    const QUESTIONS = [
+      {
+        "id": 1,
+        "text": "あなたの身長はどれくらいですか？",
+        "options": ["160以下", "165~170", "170~175", "180以上", "175~180"]
+      },
+      {
+        "id": 2,
+        "text": "あなたの体重はどのくらいですか？",
+        "options": ["50以下", "50~60", "60~70", "70~80", "80以上"]
+      },
+      {
+        "id": 3,
+        "text": "あなたの体型はどのように感じますか？",
+        "options": ["グラマラス", "ややグラマラス", "普通体型", "ゴリマッチョ", "細マッチョ"]
+      },
+      {
+        "id": 4,
+        "text": "眉毛はどれくらいの頻度で整えますか？",
+        "options": ["全くしない・したことがない", "したことはあるが定期的にしない", "定期的にしているがやり方があっているか不安", "やり方をSNS等で学びながら定期的にセルフで行う", "眉サロンや眉アート似通っている"]
+      },
+      {
+        "id": 5,
+        "text": "ヘアアレンジは得意ですか？",
+        "options": ["全くしない", "たまにする", "簡単なアレンジならできる", "凝ったアレンジもよくする", "美容室やプロに任せることが多い"]
+      },
+      {
+        "id": 6,
+        "text": "普段のメイクの濃さはどのくらいですか？",
+        "options": ["すっぴんが多い", "薄め", "ナチュラル", "しっかりメイク", "かなり濃いめ"]
+      },
+      {
+        "id": 7,
+        "text": "服装の系統で一番近いものは？",
+        "options": ["カジュアル", "ストリート", "きれいめ", "フェミニン", "モード・個性派"]
+      },
+      {
+        "id": 8,
+        "text": "靴を選ぶときに重視するポイントは？",
+        "options": ["価格の安さ", "歩きやすさ", "デザイン性", "ブランド力", "トレンド性"]
+      },
+      {
+        "id": 9,
+        "text": "アクセサリーはどれくらい身につけますか？",
+        "options": ["ほとんどつけない", "リングだけなど最小限", "ネックレスやピアスをよくつける", "全体のバランスを考えて毎日変える", "かなり盛る・印象的なものが好き"]
+      },
+      {
+        "id": 10,
+        "text": "ネイルの頻度はどのくらいですか？",
+        "options": ["全くしていない", "イベント時のみ", "セルフネイルを時々する", "ほぼ常にサロンで整えている", "デザインやパーツにしっかりこだわる"]
+      },
+      {
+        "id": 11,
+        "text": "スキンケアにどれくらい時間をかけますか？",
+        "options": ["ほぼしない", "化粧水だけ", "基本的なケア一式だけ", "朝晩しっかりルーティンを守る", "成分や順番までかなりこだわる"]
+      },
+      {
+        "id": 12,
+        "text": "美容に月いくらくらい使っていますか？（メイク・スキンケア・サロンなど）",
+        "options": ["ほぼ0円", "〜5,000円", "5,000〜1万円", "1〜2万円", "2万円以上"]
+      },
+      {
+        "id": 13,
+        "text": "朝の支度にかける時間は？",
+        "options": ["10分未満", "10〜20分", "20〜30分", "30〜45分", "45分以上"]
+      },
+      {
+        "id": 14,
+        "text": "好きなファッションブランドの価格帯は？",
+        "options": ["プチプラ中心", "プチプラとミドルの間", "ミドル価格帯が多い", "ハイブランドも混ぜる", "ほぼハイブランド"]
+      },
+      {
+        "id": 15,
+        "text": "流行のコスメやアイテムはどのくらいチェックしますか？",
+        "options": ["ほぼしない", "SNSでたまに見る程度", "おすすめされれば試す", "比較的すぐ試してみる", "常に新作を追いかけている"]
+      },
+      {
+        "id": 16,
+        "text": "カフェやご飯に行くとき服装は？",
+        "options": ["ほぼ気にしない", "少しだけ整える", "TPOに合わせて考える", "写真映えまで意識する", "行く場所に合わせて本気コーデ"]
+      },
+      {
+        "id": 17,
+        "text": "家はどのくらい片付いていますか？",
+        "options": ["散らかり気味", "たまに片付ける", "そこそこ整っている", "かなり整理整頓されている", "ミニマルに整えられている"]
+      },
+      {
+        "id": 18,
+        "text": "外出先でのトラブル（電車遅延など）にどう対応しますか？",
+        "options": ["かなり慌てる", "少し動揺する", "一旦落ち着いて様子を見る", "すぐに別ルートを調べる", "むしろネタとして楽しむ"]
+      },
+      {
+        "id": 19,
+        "text": "初対面の人との会話は？",
+        "options": ["かなり苦手", "少し緊張する", "普通", "割と得意", "むしろ大好き"]
+      },
+      {
+        "id": 20,
+        "text": "休日の過ごし方で一番近いのは？",
+        "options": ["ひたすら家でゴロゴロ", "家でゆったり＋ちょっと外出", "半分くらい外出", "予定ギッシリで外に出る", "イベントや飲み会で予定パンパン"]
+      },
+      {
+        "id": 21,
+        "text": "旅行の計画は？",
+        "options": ["ほぼ人任せ", "ざっくりだけ考える", "必要最低限だけ調べる", "かなり綿密に調べて計画する", "旅のしおりレベルで作り込む"]
+      },
+      {
+        "id": 22,
+        "text": "お金の使い方の感覚は？",
+        "options": ["浪費気味かも", "やや使いすぎることがある", "平均的", "やや堅実", "かなり堅実・貯金重視"]
+      },
+      {
+        "id": 23,
+        "text": "仕事や勉強のスタイルは？",
+        "options": ["締切ギリギリになって動く", "追い込まれたら頑張る", "普通", "余裕を持って進める", "かなり前倒しで進める"]
+      },
+      {
+        "id": 24,
+        "text": "人からどう見られるかをどのくらい気にしますか？",
+        "options": ["ほぼ気にしない", "あまり気にしない", "普通", "割と気にする", "かなり気にする"]
+      },
+      {
+        "id": 25,
+        "text": "SNSで自分の写真をどのくらい投稿しますか？",
+        "options": ["ほぼ投稿しない", "たまに", "月数回", "週数回", "ほぼ毎日"]
+      },
+      {
+        "id": 26,
+        "text": "飲み会や集まりでのポジションは？",
+        "options": ["端っこで静かにいる", "仲の良い人とだけ話す", "普通", "場を盛り上げる側", "中心で仕切るタイプ"]
+      },
+      {
+        "id": 27,
+        "text": "恋愛に対するスタンスは？",
+        "options": ["かなり慎重", "慎重ぎみ", "普通", "割と積極的", "かなり積極的"]
+      },
+      {
+        "id": 28,
+        "text": "LINEの返信速度は？",
+        "options": ["かなり遅い", "マイペース", "普通", "比較的早い", "即レスが多い"]
+      },
+      {
+        "id": 29,
+        "text": "人の相談に乗ることは？",
+        "options": ["ほぼない", "たまにある", "普通", "よく相談される", "かなりよく相談される"]
+      },
+      {
+        "id": 30,
+        "text": "仕事や勉強で重視するのは？",
+        "options": ["とにかく楽な方", "ほどほどの楽さ", "バランス重視", "成長できるか", "成果・評価が出るか"]
+      },
+      {
+        "id": 31,
+        "text": "将来についてどれくらい考えていますか？",
+        "options": ["ほぼ考えてない", "たまに不安になる程度", "必要最低限だけ考える", "具体的に計画している", "かなり長期的に設計している"]
+      },
+      {
+        "id": 32,
+        "text": "健康や体調管理への意識は？",
+        "options": ["ほぼ気にしない", "少しだけ気をつける", "平均的", "かなり意識している", "食事・運動まで徹底している"]
+      },
+      {
+        "id": 33,
+        "text": "お酒との付き合い方は？",
+        "options": ["ほぼ飲まない", "弱いので少しだけ", "普通", "よく飲みに行く", "かなり飲みに行く・強い方"]
+      },
+      {
+        "id": 34,
+        "text": "趣味の数は？",
+        "options": ["ほぼない", "1〜2個", "3〜4個", "5〜6個", "それ以上"]
+      },
+      {
+        "id": 35,
+        "text": "オタク気質だと思う？",
+        "options": ["全く思わない", "あまり思わない", "どちらとも言えない", "ややオタク気質", "かなりオタク気質"]
+      },
+      {
+        "id": 36,
+        "text": "新しいことにチャレンジする頻度は？",
+        "options": ["ほぼしない", "気が向いたら", "普通", "わりと挑戦する", "かなり挑戦的"]
+      },
+      {
+        "id": 37,
+        "text": "感情を表に出すほう？",
+        "options": ["ほぼ出さない", "あまり出さない", "普通", "わりと出す", "かなり感情豊か"]
+      },
+      {
+        "id": 38,
+        "text": "落ち込んだときの立ち直り方は？",
+        "options": ["引きずりがち", "時間がかかる", "普通", "わりとすぐ切り替える", "すぐネタにして笑える"]
+      },
+      {
+        "id": 39,
+        "text": "ギャグやノリのある会話は？",
+        "options": ["かなり苦手", "少し苦手", "普通", "好き", "めちゃくちゃ好き"]
+      },
+      {
+        "id": 40,
+        "text": "深い話（価値観や本音など）は？",
+        "options": ["ほぼしない", "たまにしかしない", "普通", "わりと好む", "かなり好む・大事にしている"]
+      },
+      {
+        "id": 41,
+        "text": "集団の中で意見を言う頻度は？",
+        "options": ["ほぼ言わない", "必要最低限のみ", "普通", "割と意見を出す", "積極的に意見を言う"]
+      },
+      {
+        "id": 42,
+        "text": "他人に合わせるか、自分の意見を通すか？",
+        "options": ["かなり合わせる", "やや合わせる", "バランスを取る", "やや自分を通す", "かなり自分を通す"]
+      },
+      {
+        "id": 43,
+        "text": "予定変更があったときの反応は？",
+        "options": ["かなりストレス", "少し嫌", "特に気にしない", "柔軟に合わせる", "むしろ歓迎する"]
+      },
+      {
+        "id": 44,
+        "text": "サプライズは好き？",
+        "options": ["かなり苦手", "少し苦手", "普通", "わりと好き", "大好き"]
+      },
+      {
+        "id": 45,
+        "text": "恋人や友人への連絡頻度は？",
+        "options": ["かなり少ない", "やや少ない", "普通", "わりと多い", "かなり多い"]
+      },
+      {
+        "id": 46,
+        "text": "嫉妬心は強い方？",
+        "options": ["ほぼない", "あまりない", "普通", "やや強い", "かなり強い"]
+      },
+      {
+        "id": 47,
+        "text": "浮気に対する考え方は？",
+        "options": ["わりと軽く考えてしまう", "状況によると思う", "良くないと思う", "許せないと思う", "絶対に許さないし自分もしない"]
+      },
+      {
+        "id": 48,
+        "text": "喧嘩したときのスタイルは？",
+        "options": ["すぐ感情的になる", "口数が少なくなる", "お互い様だと思う", "落ち着いて話そうとする", "かなり冷静に対話する"]
+      },
+      {
+        "id": 49,
+        "text": "相手の気持ちを察するのは得意？",
+        "options": ["かなり苦手", "少し苦手", "普通", "わりと得意", "かなり得意"]
+      },
+      {
+        "id": 50,
+        "text": "自分の感情を言語化するのは得意？",
+        "options": ["かなり苦手", "少し苦手", "普通", "わりと得意", "かなり得意"]
+      },
+      {
+        "id": 51,
+        "text": "初対面や場面で緊張しやすいですか？",
+        "options": ["激しい", "やや不安定", "普通", "穏やか", "安定+自己調整"]
+      },
+      {
+        "id": 52,
+        "text": "浮気をしないためのハードルはどのくらい高いですか？",
+        "options": ["強い", "やや弱い", "普通", "芯がある", "芯+柔軟"]
+      },
+      {
+        "id": 53,
+        "text": "SNSはどれくらいの頻度で更新しますか？",
+        "options": ["すぐ緊張", "時々", "普通", "ほぼしない", "緊張を制御"]
+      },
+      {
+        "id": 54,
+        "text": "浮気へのハードル",
+        "options": ["低い", "状況次第", "普通", "倫理優先", "絶対しない"]
+      },
+      {
+        "id": 55,
+        "text": "SNSの更新頻度",
+        "options": ["毎日投稿", "週数回", "月1-2", "閲覧のみ", "非公開/ほぼなし"]
+      }
+    ];
+
+    // 16タイプ一覧（Excelのシートより）
+    const TYPE_NAMES = [
+      "クール",
+      "パリピ",
+      "優しい（守護者）",
+      "インテリ",
+      "体育会系",
+      "オーガニック",
+      "モダン",
+      "ミニマリスト",
+      "アーティスト",
+      "誠実ド真面目",
+      "ベンチャー系（チャレンジャー）",
+      "テクノロジーオタク",
+      "哲学者",
+      "日和見系（受動安定）",
+      "承認モンスター（俺様）",
+      "感受性高い察し型"
+    ];
+
+    // 質問ごとに「どのタイプにスコアを足すか」を割り振り（ラウンドロビン）
+    function buildQuestionTypeMapping() {
+      const mapping = [];
+      const typeCount = TYPE_NAMES.length;
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        mapping.push(i % typeCount);
+      }
+      return mapping;
+    }
+    const QUESTION_TYPE_MAPPING = buildQuestionTypeMapping();
+
+    const totalCount = QUESTIONS.length;
+    const totalCountEl = document.getElementById('totalCount');
+    const answeredCountEl = document.getElementById('answeredCount');
+    const progressBarEl = document.getElementById('progressBar');
+    const questionsContainer = document.getElementById('questionsContainer');
+    const submitBtn = document.getElementById('submitBtn');
+
+    totalCountEl.textContent = totalCount.toString();
+
+    // 質問をDOMに描画
+    function renderQuestions() {
+      const frag = document.createDocumentFragment();
+      QUESTIONS.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+
+        const title = document.createElement('div');
+        title.className = 'question-title';
+        title.textContent = `${q.id}. ${q.text}`;
+        card.appendChild(title);
+
+        const optionsWrap = document.createElement('div');
+        optionsWrap.className = 'options';
+
+        q.options.forEach((opt, optIndex) => {
+          const id = `q${q.id}_opt${optIndex}`;
+          const label = document.createElement('label');
+          label.className = 'option-label';
+
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = `q${q.id}`;
+          input.value = String(optIndex + 1); // 1〜5
+          input.id = id;
+          input.dataset.qid = String(q.id);
+
+          const span = document.createElement('span');
+          span.textContent = opt;
+
+          label.appendChild(input);
+          label.appendChild(span);
+          optionsWrap.appendChild(label);
+        });
+
+        card.appendChild(optionsWrap);
+        frag.appendChild(card);
+      });
+      questionsContainer.appendChild(frag);
+    }
+
+    renderQuestions();
+
+    // 回答状況のカウント
+    function updateProgress() {
+      const answered = new Set();
+      const inputs = questionsContainer.querySelectorAll('input[type="radio"]:checked');
+      inputs.forEach(input => {
+        answered.add(input.dataset.qid);
+      });
+      const answeredCount = answered.size;
+      answeredCountEl.textContent = answeredCount.toString();
+      const ratio = answeredCount / totalCount;
+      progressBarEl.style.width = (ratio * 100).toFixed(1) + '%';
+      submitBtn.disabled = answeredCount !== totalCount;
+    }
+
+    questionsContainer.addEventListener('change', (e) => {
+      const target = e.target;
+      if (target && target.matches('input[type="radio"]')) {
+        updateProgress();
+      }
+    });
+
+    // スコア計算ロジック
+    function calculateScores() {
+      const scores = new Array(TYPE_NAMES.length).fill(0);
+      QUESTIONS.forEach((q, index) => {
+        const typeIndex = QUESTION_TYPE_MAPPING[index];
+        const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+        if (!selected) return;
+        const value = Number(selected.value) || 0; // 1〜5
+        // 中央の3を基準に -2 〜 +2 に変換して特徴をつける
+        const weighted = value - 3;
+        scores[typeIndex] += weighted;
+      });
+      return scores;
+    }
+
+    function getResultDescription(typeName) {
+      // ゆるふわ説明（必要に応じて書き換えOK）
+      return `あなたは「${typeName}」寄りのチキン南蛮タイプです。\n\nこの診断はエンタメ用途なので、結果をネタとして楽しんでくださいね！`;
+    }
+
+    // 結果モーダル表示
+    const backdropEl = document.getElementById('resultBackdrop');
+    const resultTypeNameEl = document.getElementById('resultTypeName');
+    const resultDescriptionEl = document.getElementById('resultDescription');
+    const scoreListEl = document.getElementById('scoreList');
+    const closeResultBtn = document.getElementById('closeResultBtn');
+
+    function showResult(scores) {
+      // 最大スコアのタイプを取得
+      let maxIndex = 0;
+      let maxValue = -Infinity;
+      scores.forEach((v, i) => {
+        if (v > maxValue) {
+          maxValue = v;
+          maxIndex = i;
+        }
+      });
+
+      const mainTypeName = TYPE_NAMES[maxIndex];
+      resultTypeNameEl.textContent = mainTypeName;
+      resultDescriptionEl.textContent = getResultDescription(mainTypeName);
+
+      // スコア一覧描画（正規化してバー表示）
+      scoreListEl.innerHTML = '';
+      const absMax = scores.reduce((m, v) => Math.max(m, Math.abs(v)), 1);
+      TYPE_NAMES.forEach((name, i) => {
+        const row = document.createElement('div');
+        row.className = 'score-row';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'score-name';
+        nameEl.textContent = name;
+
+        const barBg = document.createElement('div');
+        barBg.className = 'score-bar-bg';
+
+        const bar = document.createElement('div');
+        bar.className = 'score-bar';
+        const ratio = (Math.abs(scores[i]) / absMax) * 100;
+        bar.style.width = ratio.toFixed(1) + '%';
+
+        barBg.appendChild(bar);
+
+        const valueEl = document.createElement('div');
+        valueEl.className = 'score-value';
+        valueEl.textContent = scores[i].toString();
+
+        row.appendChild(nameEl);
+        row.appendChild(barBg);
+        row.appendChild(valueEl);
+
+        scoreListEl.appendChild(row);
+      });
+
+      backdropEl.style.display = 'flex';
+    }
+
+    closeResultBtn.addEventListener('click', () => {
+      backdropEl.style.display = 'none';
+    });
+
+    backdropEl.addEventListener('click', (e) => {
+      if (e.target === backdropEl) {
+        backdropEl.style.display = 'none';
+      }
+    });
+
+    document.getElementById('quizForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (submitBtn.disabled) return;
+      const scores = calculateScores();
+      showResult(scores);
+    });
+  </script>
+</body>
+</html>
